@@ -4,6 +4,7 @@
 #include <vector>
 
 int main () {
+    printLogo();
     std::vector<Show> shows;
     while (true) {
         int choice;

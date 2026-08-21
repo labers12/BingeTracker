@@ -17,7 +17,6 @@
 - CMake
 
 ```bash
-
 git clone https://github.com/labers12/BingeTracker.git
 
 cd BingeTracker
@@ -27,3 +26,8 @@ cmake -S . -B build
 cmake --build build
 
 ./build/BingeTracker
+```
+
+## Скриншоты
+![Screenshot](assets/screenshot1.png)
+![Screenshot](assets/screenshot2.png)
