@@ -1,12 +1,14 @@
 #include "tracker.h"
 #include "ui.h"
+#include "storage.h"
 #include <iostream>
 #include <string>
 #include <vector>
 
 int main () {
     printLogo();
-    std::vector<Show> shows;
+    const std::string DATA_FILE = "data.json";
+    std::vector<Show> shows = loadShows(DATA_FILE);
     while (true) {
         std::cout << ui::top("ГЛАВНОЕ МЕНЮ");
         std::cout << ui::row(ui::wheel("1") + "  " + ui::col("Добавить сериал", ui::WHITE)) << "\n";
@@ -42,6 +44,7 @@ int main () {
                     timeEpisodes
                 };
                 addShow(shows,show);
+                saveShows(shows, DATA_FILE);
                 std::cout << ui::ok("Сериал добавлен!") << "\n\n";
                 break;
             }
@@ -52,6 +55,7 @@ int main () {
                 std::getline(std::cin >> std::ws, title);
                 std::cout << ui::bottom() << "\n";
                 watchEpisode(shows, title);
+                saveShows(shows, DATA_FILE);
                 std::cout << ui::ok("Отмечено!") << "\n\n";
                 break;
             }
