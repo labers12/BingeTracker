@@ -1,4 +1,5 @@
 #include "tracker.h"
+#include "ui.h"
 #include <iostream>
 
 void addShow(std::vector<Show>& shows, const Show& show_) {
@@ -15,34 +16,59 @@ void watchEpisode(std::vector<Show>& shows, const std::string& title_) {
     }
 }
 void printShows(const std::vector<Show>& shows) {
-    for (const auto& show : shows) {
-        std::cout << show.title << std::endl;
+    if (shows.empty()) {
+        std::cout << ui::top("МОИ СЕРИАЛЫ")
+                  << ui::row(ui::col("Список сериалов пуст. Добавь первый!", ui::DIM))
+                  << "\n";
+        std::cout << ui::bottom() << "\n";
+        return;
     }
+    std::cout << ui::top("МОИ СЕРИАЛЫ") << std::flush;
+    int n = 1;
+    for (const auto& show : shows) {
+        std::cout << ui::row(
+            ui::col(std::to_string(n++) + ". ", ui::YELLOW)
+            + ui::bold(show.title)
+            + "  " + ui::bar(show.watchedEpisodes, show.totalEpisodes)
+            + ui::dim("(" + std::to_string(show.watchedEpisodes) + "/"
+                      + std::to_string(show.totalEpisodes) + ")")
+        ) << "\n";
+    }
+    std::cout << ui::bottom() << "\n";
 }
 void printStats(const std::vector<Show>& shows, const std::string& title_) {
     for (const auto& show : shows) {
         if (show.title == title_) {
             int remaining = show.totalEpisodes - show.watchedEpisodes;
             int minutes = remaining * show.timeEpisodes;
-            std::cout << "......." << "\n";
-            std::cout << show.title << "\n";
-            std::cout << "Всего серий: " <<show.totalEpisodes << "\n";
-            std::cout << "Просмотрено серий: " << show.watchedEpisodes << "\n";
-            std::cout << "Длительность серии: " << show.timeEpisodes << "\n";
-            std::cout << "Осталось серий: " << remaining << "\n";
-            std::cout << "Осталось минут: " << minutes << "\n";
-            std::cout << "......." << "\n";
+            std::cout << ui::top("СТАТИСТИКА") << std::flush;
+            std::cout << ui::row(ui::bold(ui::col(show.title, ui::BCYAN))) << "\n";
+            std::cout << ui::row(ui::dim("Всего серий:        ")
+                    + ui::bold(std::to_string(show.totalEpisodes))) << "\n";
+            std::cout << ui::row(ui::dim("Просмотрено серий:  ")
+                    + ui::bold(std::to_string(show.watchedEpisodes))) << "\n";
+            std::cout << ui::row(ui::dim("Длительность серии: ")
+                    + ui::bold(std::to_string(show.timeEpisodes))
+                    + ui::dim(" мин")) << "\n";
+            std::cout << ui::row(ui::dim("Прогресс:           ")
+                    + ui::bar(show.watchedEpisodes, show.totalEpisodes)) << "\n";
+            std::cout << ui::row(ui::col("Осталось серий: ", ui::BYELLOW)
+                    + ui::bold(std::to_string(remaining))) << "\n";
+            std::cout << ui::row(ui::col("Осталось минут:  ", ui::BRED)
+                    + ui::bold(std::to_string(minutes)) + ui::dim(" мин")) << "\n";
+            std::cout << ui::bottom() << "\n";
             break;
         }
     }
 }
 void printLogo() {
-    std::cout << R"(
-  ____  _                 _____               _
- | __ )(_)_ __   __ _  __|_   _| __ __ _  ___| | _____ _ __
- |  _ \| | '_ \ / _` |/ _ \| || '__/ _` |/ __| |/ / _ \ '__|
- | |_) | | | | | (_| |  __/| || | | (_| | (__|   <  __/ |
- |____/|_|_| |_|\__, |\___||_||_|  \__,_|\___|_|\_\___|_|
-                |___/
-)" << '\n';
+    std::cout << ui::BMAGENTA << R"txt(
+ ██████╗ ██╗███╗   ██╗ ██████╗ ███████╗    ████████╗██████╗  █████╗  ██████╗██╗  ██╗███████╗██████╗
+ ██╔══██╗██║████╗  ██║██╔════╝ ██╔════╝       ██╔═══╝██╔══██╗██╔══██╗██╔════╝██║ ██╔╝██╔════╝██╔══██╗
+ ██████╔╝██║██╔██╗ ██║██║  ███╗█████╗          ██║   ██████╔╝███████║██║     █████╔╝ █████╗  ██████╔╝
+ ██╔══██╗██║██║╚██╗██║██║   ██║██╔══╝          ██║   ██╔══██╗██╔══██║██║     ██╔═██╗ ██╔══╝  ██╔══██╗
+ ██████╔╝██║██║ ╚████║╚██████╔╝███████╗         ██║   ██║  ██║██║  ██║╚██████╗██║  ██╗███████╗██║  ██║
+ ╚═════╝ ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝         ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+)txt" << ui::RESET
+              << ui::dim("  Твой персональный трекер сериалов\n") << "\n";
 }
